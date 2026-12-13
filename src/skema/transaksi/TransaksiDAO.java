@@ -112,36 +112,34 @@ public class TransaksiDAO {
         return daftar;
     }
 
-    public boolean updateStatus(long idTransaksi, String status) {
-        String sql = "UPDATE transaksi SET status = ? WHERE id_transaksi = ?";
+    public boolean updateStatus(
+            long idTransaksi,
+            String status,
+            Long actorUserId,
+            String catatan) throws SQLException {
 
-        try (Connection conn = Utils.KoneksiDatabase.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, status);
-            ps.setLong(2, idTransaksi);
-
-            return ps.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
+        return jalankanFunctionAudit(
+                "fn_update_status_transaksi",
+                idTransaksi,
+                status,
+                actorUserId,
+                catatan
+        );
     }
 
-    public boolean updatePaymentStatus(long idTransaksi, String paymentStatus) {
-        String sql = "UPDATE transaksi SET payment_status = ? WHERE id_transaksi = ?";
+    public boolean updatePaymentStatus(
+            long idTransaksi,
+            String paymentStatus,
+            Long actorUserId,
+            String catatan) throws SQLException {
 
-        try (Connection conn = Utils.KoneksiDatabase.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, paymentStatus);
-            ps.setLong(2, idTransaksi);
-
-            return ps.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
+        return jalankanFunctionAudit(
+                "fn_update_payment_status_transaksi",
+                idTransaksi,
+                paymentStatus,
+                actorUserId,
+                catatan
+        );
     }
 
     public List<String> getDaftarStatus() throws SQLException {
@@ -178,6 +176,49 @@ public class TransaksiDAO {
         }
 
         return daftar;
+    }
+
+    private boolean jalankanFunctionAudit(
+            String namaFunction,
+            long idTransaksi,
+            String nilaiBaru,
+            Long actorUserId,
+            String catatan) throws SQLException {
+
+        String sql = "SELECT success, message "
+                + "FROM public." + namaFunction + "(?, ?, ?, ?)";
+
+        try (
+                Connection conn = KoneksiDatabase.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setLong(1, idTransaksi);
+            ps.setString(2, nilaiBaru);
+
+            if (actorUserId == null) {
+                ps.setNull(3, java.sql.Types.BIGINT);
+            } else {
+                ps.setLong(3, actorUserId);
+            }
+
+            ps.setString(4, catatan);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (!rs.next()) {
+                    throw new SQLException(
+                            "Function tidak mengembalikan hasil."
+                    );
+                }
+
+                boolean berhasil = rs.getBoolean("success");
+
+                if (!berhasil) {
+                    throw new SQLException(rs.getString("message"));
+                }
+
+                return true;
+            }
+        }
     }
 
 }

@@ -78,6 +78,12 @@ public class TransaksiController {
     // ======================================================
     // CONSTRUCTOR
     // ======================================================
+    // Tetap mempertahankan constructor lama
+    public TransaksiController(transaksi view) {
+        this(view, () -> null);
+    }
+
+    // Constructor yang menerima ID admin aktif
     public TransaksiController(
             transaksi view,
             Supplier<Long> actorUserIdSupplier) {
@@ -319,57 +325,80 @@ public class TransaksiController {
                     return;
                 }
 
-                boolean berhasil;
+                // Ambil ID admin yang sedang login
+                Long actorUserId = actorUserIdSupplier.get();
 
-                // UPDATE STATUS
-                if (column == 6) {
+                if (actorUserId == null) {
 
-                    berhasil = dao.updateStatus(
-                            transaksi.getIdTransaksi(),
-                            nilaiBaru
+                    JOptionPane.showMessageDialog(
+                            view,
+                            "Identitas admin tidak ditemukan. Silakan login kembali.",
+                            "Akses Ditolak",
+                            JOptionPane.WARNING_MESSAGE
                     );
 
-                } else {
-
-                    // UPDATE PAYMENT STATUS
-                    berhasil = dao.updatePaymentStatus(
-                            transaksi.getIdTransaksi(),
-                            nilaiBaru
-                    );
+                    return;
                 }
 
-                if (berhasil) {
+                // Catatan otomatis untuk database
+                String catatan = column == 6
+                        ? "Perubahan status transaksi melalui panel admin"
+                        : "Perubahan status pembayaran melalui panel admin";
 
-                    // Update object di memori
+                try {
+
+                    boolean berhasil;
+
+                    // Update status transaksi
                     if (column == 6) {
 
-                        transaksi.setStatus(nilaiBaru);
+                        berhasil = dao.updateStatus(
+                                transaksi.getIdTransaksi(),
+                                nilaiBaru,
+                                actorUserId,
+                                catatan
+                        );
 
                     } else {
 
-                        transaksi.setPaymentStatus(nilaiBaru);
+                        // Update status pembayaran
+                        berhasil = dao.updatePaymentStatus(
+                                transaksi.getIdTransaksi(),
+                                nilaiBaru,
+                                actorUserId,
+                                catatan
+                        );
                     }
 
-                    // Update tampilan tabel
-                    super.setValueAt(nilaiBaru, row, column);
+                    if (berhasil) {
 
-                    // Perbarui summary
-                    perbaruiSummary();
+                        // Update object di memori
+                        if (column == 6) {
+                            transaksi.setStatus(nilaiBaru);
+                        } else {
+                            transaksi.setPaymentStatus(nilaiBaru);
+                        }
+
+                        // Update tampilan tabel
+                        super.setValueAt(nilaiBaru, row, column);
+
+                        // Perbarui summary
+                        perbaruiSummary();
+
+                        JOptionPane.showMessageDialog(
+                                view,
+                                "Data transaksi berhasil diperbarui.",
+                                "Berhasil",
+                                JOptionPane.INFORMATION_MESSAGE
+                        );
+                    }
+
+                } catch (SQLException e) {
 
                     JOptionPane.showMessageDialog(
                             view,
-                            "Data transaksi berhasil diperbarui.",
-                            "Berhasil",
-                            JOptionPane.INFORMATION_MESSAGE
-                    );
-
-                } else {
-
-                    JOptionPane.showMessageDialog(
-                            view,
-                            "Gagal memperbarui data transaksi.\n"
-                            + "Periksa koneksi atau constraint database.",
-                            "Update Gagal",
+                            "Gagal memperbarui transaksi:\n" + e.getMessage(),
+                            "Database Error",
                             JOptionPane.ERROR_MESSAGE
                     );
                 }
@@ -391,7 +420,8 @@ public class TransaksiController {
                 tabelTransaksi
         );
 
-        scrollTransaksi.getViewport().setBackground(PANEL_DARK);
+        scrollTransaksi.getViewport()
+                .setBackground(PANEL_DARK);
 
         scrollTransaksi.setBorder(
                 BorderFactory.createLineBorder(BLUE)
