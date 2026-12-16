@@ -61,6 +61,7 @@ public class transaksi extends javax.swing.JFrame {
         jButtonKelolagame = new javax.swing.JButton();
         jDashboardButton = new javax.swing.JButton();
         jButtonLaporan = new javax.swing.JButton();
+        jButtonPengaturan = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -95,6 +96,11 @@ public class transaksi extends javax.swing.JFrame {
         jButtonLaporan.setBorderPainted(false);
         jButtonLaporan.setContentAreaFilled(false);
         getContentPane().add(jButtonLaporan, new org.netbeans.lib.awtextra.AbsoluteConstraints(29, 357, 250, 70));
+
+        jButtonPengaturan.setBorder(null);
+        jButtonPengaturan.setBorderPainted(false);
+        jButtonPengaturan.setContentAreaFilled(false);
+        getContentPane().add(jButtonPengaturan, new org.netbeans.lib.awtextra.AbsoluteConstraints(29, 437, 250, 70));
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/image_transaksi/transaksi_admin.png"))); // NOI18N
         jLabel1.setToolTipText("");
@@ -193,6 +199,7 @@ public class transaksi extends javax.swing.JFrame {
     private javax.swing.JButton jButtonKelolagame;
     private javax.swing.JButton jButtonLaporan;
     private javax.swing.JButton jButtonLogout;
+    private javax.swing.JButton jButtonPengaturan;
     private javax.swing.JButton jDashboardButton;
     private javax.swing.JLabel jLabel1;
     // End of variables declaration//GEN-END:variables

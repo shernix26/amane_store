@@ -56,6 +56,7 @@ public class laporan extends javax.swing.JFrame {
         jButton1 = new javax.swing.JButton();
         jButtonTransaksi = new javax.swing.JButton();
         jDashboardButton = new javax.swing.JButton();
+        jButtonPengaturan = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -95,6 +96,11 @@ public class laporan extends javax.swing.JFrame {
             }
         });
         getContentPane().add(jDashboardButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 130, 250, 60));
+
+        jButtonPengaturan.setBorder(null);
+        jButtonPengaturan.setBorderPainted(false);
+        jButtonPengaturan.setContentAreaFilled(false);
+        getContentPane().add(jButtonPengaturan, new org.netbeans.lib.awtextra.AbsoluteConstraints(29, 437, 250, 70));
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/image_laporan/laporan_admin.png"))); // NOI18N
         jLabel1.setToolTipText("");
@@ -169,6 +175,7 @@ public class laporan extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButtonLogout;
+    private javax.swing.JButton jButtonPengaturan;
     private javax.swing.JButton jButtonTransaksi;
     private javax.swing.JButton jDashboardButton;
     private javax.swing.JLabel jLabel1;
