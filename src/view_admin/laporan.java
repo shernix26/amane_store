@@ -7,6 +7,14 @@ package view_admin;
 
 import javax.swing.JFrame;
 
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
 /**
  *
  * @author Lorem Ipsum25
@@ -25,6 +33,18 @@ public class laporan extends javax.swing.JFrame {
         getContentPane().setComponentZOrder(jButtonTransaksi, 2);
         getContentPane().setComponentZOrder(jDashboardButton, 3);
         getContentPane().setComponentZOrder(jLabel1, 4);
+        
+        
+        
+        component.ResponsiveImagePanel background = component.ResponsifikasiHelper.terapkan(this, jLabel1, "/image_laporan/laporan_admin.png");
+        background.addResponsive(isiLaporan.pendapatan, 368, 500, 770, 500);
+        background.addResponsive(isiLaporan.status, 1210, 500, 640, 220);
+        background.addResponsive(isiLaporan.harian, 1210, 748, 640, 185);
+        
+        background.addResponsive(isiLaporan.totalTransaksi, 500, 255, 290, 90);
+        background.addResponsive(isiLaporan.totalPendapatan, 1005, 255, 310, 90);
+        background.addResponsive(isiLaporan.totalCustomer, 1530, 255, 300, 90);
+        muatLaporan();
     }
 
     public javax.swing.JButton KGget_topup_btn() {
@@ -52,25 +72,25 @@ public class laporan extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jButtonLogout = new javax.swing.JButton();
+        jDashboardButton = new javax.swing.JButton();
         jButton1 = new javax.swing.JButton();
         jButtonTransaksi = new javax.swing.JButton();
-        jDashboardButton = new javax.swing.JButton();
-        jButtonPengaturan = new javax.swing.JButton();
+        jButtonExport = new javax.swing.JButton();
+        jButtonLogout = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jButtonLogout.setBorder(null);
-        jButtonLogout.setBorderPainted(false);
-        jButtonLogout.setContentAreaFilled(false);
-        jButtonLogout.addActionListener(new java.awt.event.ActionListener() {
+        jDashboardButton.setBorder(null);
+        jDashboardButton.setBorderPainted(false);
+        jDashboardButton.setContentAreaFilled(false);
+        jDashboardButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButtonLogoutActionPerformed(evt);
+                jDashboardButtonActionPerformed(evt);
             }
         });
-        getContentPane().add(jButtonLogout, new org.netbeans.lib.awtextra.AbsoluteConstraints(29, 887, 250, 100));
+        getContentPane().add(jDashboardButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 130, 250, 60));
 
         jButton1.setBorder(null);
         jButton1.setBorderPainted(false);
@@ -87,20 +107,23 @@ public class laporan extends javax.swing.JFrame {
         jButtonTransaksi.setContentAreaFilled(false);
         getContentPane().add(jButtonTransaksi, new org.netbeans.lib.awtextra.AbsoluteConstraints(29, 277, 250, 80));
 
-        jDashboardButton.setBorder(null);
-        jDashboardButton.setBorderPainted(false);
-        jDashboardButton.setContentAreaFilled(false);
-        jDashboardButton.addActionListener(new java.awt.event.ActionListener() {
+        jButtonExport.setText("Ekspor");
+        jButtonExport.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jDashboardButtonActionPerformed(evt);
+                jButtonExportActionPerformed(evt);
             }
         });
-        getContentPane().add(jDashboardButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 130, 250, 60));
+        getContentPane().add(jButtonExport, new org.netbeans.lib.awtextra.AbsoluteConstraints(1750, 120, 150, 40));
 
-        jButtonPengaturan.setBorder(null);
-        jButtonPengaturan.setBorderPainted(false);
-        jButtonPengaturan.setContentAreaFilled(false);
-        getContentPane().add(jButtonPengaturan, new org.netbeans.lib.awtextra.AbsoluteConstraints(29, 437, 250, 70));
+        jButtonLogout.setBorder(null);
+        jButtonLogout.setBorderPainted(false);
+        jButtonLogout.setContentAreaFilled(false);
+        jButtonLogout.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButtonLogoutActionPerformed(evt);
+            }
+        });
+        getContentPane().add(jButtonLogout, new org.netbeans.lib.awtextra.AbsoluteConstraints(29, 887, 250, 100));
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/image_laporan/laporan_admin.png"))); // NOI18N
         jLabel1.setToolTipText("");
@@ -121,6 +144,10 @@ public class laporan extends javax.swing.JFrame {
     private void jDashboardButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jDashboardButtonActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jDashboardButtonActionPerformed
+
+    private void jButtonExportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonExportActionPerformed
+        eksporLaporan();
+    }//GEN-LAST:event_jButtonExportActionPerformed
 
     /**
      * @param args the command line arguments
@@ -171,14 +198,141 @@ public class laporan extends javax.swing.JFrame {
             }
         });
     }
-
+    
+    
+    
+    private final component.IsiLaporan isiLaporan = new component.IsiLaporan();
+    public void muatLaporan() {
+        isiLaporan.muat();
+    }
+    
+    
+    
+    private void eksporLaporan() {
+        String[] format = {
+            "PDF (.pdf)",
+            "Excel (.xlsx)"
+        };
+        int pilihan = JOptionPane.showOptionDialog(
+                this,
+                "Pilih format ekspor laporan:",
+                "Ekspor Laporan",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                format,
+                format[0]
+        );
+        if (pilihan < 0) {
+            return;
+        }
+        boolean pdf = pilihan == 0;
+        String ekstensi = pdf ? ".pdf" : ".xlsx";
+        String waktu = new SimpleDateFormat(
+                "yyyyMMdd_HHmmss"
+        ).format(new Date());
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Simpan Laporan");
+        chooser.setAcceptAllFileFilterUsed(false);
+        chooser.setFileFilter(
+                new FileNameExtensionFilter(
+                        pdf ? "Dokumen PDF (*.pdf)"
+                                : "Excel Workbook (*.xlsx)",
+                        pdf ? "pdf" : "xlsx"
+                )
+        );
+        chooser.setSelectedFile(
+                new File("Laporan_AmaneStore_" + waktu + ekstensi)
+        );
+        if (chooser.showSaveDialog(this)
+                != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File tujuan = pastikanEkstensi(
+                chooser.getSelectedFile(),
+                ekstensi,
+                chooser.getCurrentDirectory()
+        );
+        if (tujuan.exists()) {
+            int konfirmasi = JOptionPane.showConfirmDialog(
+                    this,
+                    "File sudah ada. Timpa file tersebut?",
+                    "Konfirmasi",
+                    JOptionPane.YES_NO_OPTION
+            );
+            if (konfirmasi != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+        try {
+            // Memuat data terbaru dari database
+            isiLaporan.muat();
+            skema.transaksi.LaporanDAO.DataLaporan data
+                    = isiLaporan.getDataLaporan();
+            if (data == null) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Data laporan gagal dimuat dari database.\n"
+                        + isiLaporan.getPesanKesalahanMuat(),
+                        "Ekspor Gagal",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+            if (pdf) {
+                component.LaporanExporter.eksporPdf(
+                        data,
+                        tujuan
+                );
+            } else {
+                component.LaporanExporter.eksporXlsx(
+                        data,
+                        tujuan
+                );
+            }
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Laporan berhasil diekspor!\n"
+                    + tujuan.getAbsolutePath(),
+                    "Ekspor Berhasil",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Terjadi kesalahan:\n" + ex.getMessage(),
+                    "Ekspor Gagal",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+    
+    
+    
+    private File pastikanEkstensi(
+            File file,
+            String ekstensi,
+            File direktoriDefault) {
+        String nama = file.getName();
+        int titik = nama.lastIndexOf('.');
+        if (titik > 0) {
+            nama = nama.substring(0, titik);
+        }
+        if (!nama.toLowerCase(java.util.Locale.ROOT).endsWith(ekstensi)) {
+            nama += ekstensi;
+        }
+        File direktori = file.getParentFile();
+        if (direktori == null) {
+            direktori = direktoriDefault;
+        }
+        return new File(direktori, nama);
+    }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButtonExport;
     private javax.swing.JButton jButtonLogout;
-    private javax.swing.JButton jButtonPengaturan;
     private javax.swing.JButton jButtonTransaksi;
     private javax.swing.JButton jDashboardButton;
     private javax.swing.JLabel jLabel1;
     // End of variables declaration//GEN-END:variables
-
 }

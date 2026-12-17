@@ -20,27 +20,11 @@ public class dashboard extends javax.swing.JFrame {
     
     public dashboard() {
         initComponents();
-        setExtendedState(JFrame.MAXIMIZED_BOTH);
 
         isiDashboard = new component.DashboardContent();
+        getContentPane().add(isiDashboard, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 220, 1525, 725));
 
-        getContentPane().add(
-                isiDashboard,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(
-                        350, 220, 1525, 725
-                )
-        );
-
-        // Layering: dashboard content di atas background,
-        // tombol navigasi tetap di atas konten.
-        getContentPane().setComponentZOrder(isiDashboard, 0);
-        getContentPane().setComponentZOrder(jButtonLogout, 1);
-        getContentPane().setComponentZOrder(jButton1, 2);
-        getContentPane().setComponentZOrder(jButtonTransaksi, 3);
-        getContentPane().setComponentZOrder(jButtonLaporan, 4);
-        getContentPane().setComponentZOrder(jLabel1, 5);
-
-        // Muat data pertama kali dashboard dibuat.
+        component.ResponsifikasiHelper.terapkan(this, jLabel1, "/image_dashboard/dashboard_admin.png");
         refreshDashboard();
     }
 
@@ -79,7 +63,6 @@ public class dashboard extends javax.swing.JFrame {
         jButton1 = new javax.swing.JButton();
         jButtonTransaksi = new javax.swing.JButton();
         jButtonLaporan = new javax.swing.JButton();
-        jButtonPengaturan = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -114,11 +97,6 @@ public class dashboard extends javax.swing.JFrame {
         jButtonLaporan.setBorderPainted(false);
         jButtonLaporan.setContentAreaFilled(false);
         getContentPane().add(jButtonLaporan, new org.netbeans.lib.awtextra.AbsoluteConstraints(29, 357, 250, 70));
-
-        jButtonPengaturan.setBorder(null);
-        jButtonPengaturan.setBorderPainted(false);
-        jButtonPengaturan.setContentAreaFilled(false);
-        getContentPane().add(jButtonPengaturan, new org.netbeans.lib.awtextra.AbsoluteConstraints(29, 437, 250, 70));
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/image_dashboard/dashboard_admin.png"))); // NOI18N
         jLabel1.setToolTipText("");
@@ -166,7 +144,6 @@ public class dashboard extends javax.swing.JFrame {
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButtonLaporan;
     private javax.swing.JButton jButtonLogout;
-    private javax.swing.JButton jButtonPengaturan;
     private javax.swing.JButton jButtonTransaksi;
     private javax.swing.JLabel jLabel1;
     // End of variables declaration//GEN-END:variables

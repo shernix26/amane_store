@@ -172,6 +172,10 @@ public class register extends javax.swing.JFrame {
         setupPasswordToggle(jToggleButton2, field_password);
 
         setupPasswordToggle(jToggleButton1, field_confirm_password);
+        
+        
+        
+        component.ResponsifikasiHelper.terapkan(this, jLabel1, "/image_customer_register/register.png");
     }
 
     // =================================

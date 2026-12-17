@@ -60,6 +60,10 @@ public class forgot_password extends javax.swing.JFrame {
                 }
             }
         });
+        
+        
+        
+        component.ResponsifikasiHelper.terapkan(this, jLabel1, "/image_forgotpassword/forgot_password.png");
     }
 
     public JButton get_login_btn() {

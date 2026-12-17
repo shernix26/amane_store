@@ -17,8 +17,6 @@ import view_admin.kelola_game;
 import view_admin.laporan;
 import view_admin.transaksi;
 
-import controller.BannerController;
-
 public class page {
 
     // ==========================================
@@ -59,13 +57,6 @@ public class page {
     private final TransaksiController transaksiController
             = new TransaksiController(
                     tr,
-                    () -> akunAktif == null
-                            ? null
-                            : akunAktif.getIdPengguna()
-            );
-
-    private final BannerController bannerController
-            = new BannerController(
                     () -> akunAktif == null
                             ? null
                             : akunAktif.getIdPengguna()
@@ -404,6 +395,7 @@ public class page {
         sembunyikanSemuaHalaman();
 
         lp.setExtendedState(JFrame.MAXIMIZED_BOTH);
+        lp.muatLaporan();
         lp.setVisible(true);
     }
 

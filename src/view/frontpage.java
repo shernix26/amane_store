@@ -22,7 +22,7 @@ public class frontpage extends javax.swing.JFrame {
         initComponents();
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setLocationRelativeTo(null);
-
+        component.ResponsifikasiHelper.terapkan(this, jLabel1, "/image_frontpage/UI.png");
     }
 
     public JButton get_btn_login() {

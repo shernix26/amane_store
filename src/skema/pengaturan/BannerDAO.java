@@ -63,14 +63,15 @@ public class BannerDAO {
     }
 
     // ==========================================
-// GET METADATA BANNER AKTIF UNTUK HOME
-// TANPA MENGAMBIL BYTEA
-// ==========================================
+    // GET BANNER AKTIF UNTUK HOME
+    // Mengambil BYTEA gambar
+    // ==========================================
     public List<Banner> getAktifUntukHome() throws SQLException {
 
         List<Banner> daftar = new ArrayList<>();
 
         String sql = SELECT_BANNER
+                + ", b.gambar "
                 + "FROM public.banner_home b "
                 + "LEFT JOIN public.users u "
                 + "ON u.user_id = b.created_by "
@@ -80,13 +81,15 @@ public class BannerDAO {
                 + "b.akhir_tampil IS NULL "
                 + "OR b.akhir_tampil > CURRENT_TIMESTAMP"
                 + ") "
-                + "ORDER BY b.urutan ASC, b.id_banner ASC";
+                + "ORDER BY b.urutan ASC, "
+                + "b.id_banner ASC";
 
         try (
                 Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                daftar.add(mapRow(rs, false));
+
+                daftar.add(mapRow(rs, true));
             }
         }
 
@@ -133,17 +136,8 @@ public class BannerDAO {
         String sql
                 = "SELECT success, message, result_id_banner "
                 + "FROM public.fn_simpan_banner("
-                + "CAST(? AS VARCHAR(150)), "
-                + "CAST(? AS VARCHAR(255)), "
-                + "CAST(? AS VARCHAR(50)), "
-                + "CAST(? AS BYTEA), "
-                + "CAST(? AS INTEGER), "
-                + "CAST(? AS TIMESTAMP), "
-                + "CAST(? AS TIMESTAMP), "
-                + "CAST(? AS BIGINT), "
-                + "CAST(? AS TEXT), "
-                + "CAST(? AS BIGINT)"
-                + ")";
+                + "?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
         try (
                 Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -210,9 +204,6 @@ public class BannerDAO {
                 if (!success) {
                     throw new SQLException(message);
                 }
-
-                // Simpan ID hasil database ke object Banner
-                banner.setIdBanner(resultId);
 
                 return resultId;
             }
@@ -338,76 +329,5 @@ public class BannerDAO {
         }
 
         return banner;
-    }
-
-    // ==========================================
-    // GET GAMBAR BANNER BERDASARKAN ID
-    // HANYA MENGAMBIL SATU BYTEA
-    // ==========================================
-    public byte[] getGambarBanner(long idBanner)
-            throws SQLException {
-
-        String sql
-                = "SELECT gambar "
-                + "FROM public.banner_home "
-                + "WHERE id_banner = ? "
-                + "AND sts_aktif = 'ACTIVE' "
-                + "AND mulai_tampil <= CURRENT_TIMESTAMP "
-                + "AND ("
-                + "akhir_tampil IS NULL "
-                + "OR akhir_tampil > CURRENT_TIMESTAMP"
-                + ")";
-
-        try (
-                Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setLong(1, idBanner);
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                if (rs.next()) {
-                    return rs.getBytes("gambar");
-                }
-            }
-        }
-
-        return null;
-    }
-
-    // ==========================================
-    // MENGATUR URUTAN BANNER
-    // ==========================================
-    public void aturUrutan(
-            long idBanner,
-            int urutanBaru,
-            long actorUserId) throws SQLException {
-
-        String sql
-                = "SELECT success, message "
-                + "FROM public.fn_atur_urutan_banner(?, ?, ?)";
-
-        try (
-                Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setLong(1, idBanner);
-            ps.setInt(2, urutanBaru);
-            ps.setLong(3, actorUserId);
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                if (!rs.next()) {
-                    throw new SQLException(
-                            "Function tidak mengembalikan hasil."
-                    );
-                }
-
-                boolean success = rs.getBoolean("success");
-                String message = rs.getString("message");
-
-                if (!success) {
-                    throw new SQLException(message);
-                }
-            }
-        }
     }
 }
