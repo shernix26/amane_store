@@ -81,7 +81,7 @@ public class TopUpPanel extends javax.swing.JPanel {
         c.gridx = 2; c.weightx = 0.2;
         toolbarPanel.add(cbFilterStatus, c);
 
-        JButton btnTambah = neonButton("＋ Tambah Data", YELLOW, YELLOW);
+        JButton btnTambah = neonButton("+  Tambah Data", YELLOW, YELLOW);
         c.gridx = 3; c.weightx = 0;
         c.insets = new Insets(0, 0, 0, 0);
         toolbarPanel.add(btnTambah, c);
@@ -198,13 +198,13 @@ public class TopUpPanel extends javax.swing.JPanel {
     public void tampilForm(Barang old, List<Game> games, PenyimpanBarang penyimpan) {
         JDialog d = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), old == null ? "Tambah Produk Top Up" : "Edit Produk Top Up", true);
         d.setSize(540, 570);
-        d.setLocationRelativeTo(this);
+        d.setLocationRelativeTo(jendela());
         d.setResizable(false);
         JPanel root = new JPanel(new BorderLayout(12, 12));
         root.setBackground(BG);
         root.setBorder(new CompoundBorder(new LineBorder(YELLOW, 2), new EmptyBorder(22, 24, 22, 24)));
-        JLabel title = new JLabel(old == null ? "＋  TAMBAH PRODUK TOP UP" : "✎  EDIT PRODUK TOP UP");
-        title.setForeground(YELLOW); title.setFont(new Font("Segoe UI", Font.BOLD, 19));
+        JLabel title = new JLabel(old == null ? "+  TAMBAH PRODUK TOP UP" : "✎  EDIT PRODUK TOP UP");
+        title.setForeground(YELLOW); title.setFont(new Font("Segoe UI Symbol", Font.BOLD, 19));
         root.add(title, BorderLayout.NORTH);
 
         JPanel form = new JPanel(new GridBagLayout()); form.setOpaque(false);
@@ -229,7 +229,8 @@ public class TopUpPanel extends javax.swing.JPanel {
         root.add(form, BorderLayout.CENTER);
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT)); buttons.setOpaque(false);
-        JButton cancel = neonButton("Batal", BLUE, WHITE); JButton save = neonButton("Simpan", YELLOW, BG);
+        JButton cancel = neonButton("Batal", BLUE, WHITE);
+        JButton save = neonButton("Simpan", YELLOW, WHITE);
         buttons.add(cancel); buttons.add(save); root.add(buttons, BorderLayout.SOUTH);
         cancel.addActionListener(e -> d.dispose());
         save.addActionListener(e -> {
@@ -251,19 +252,26 @@ public class TopUpPanel extends javax.swing.JPanel {
         });
         d.setContentPane(root); d.setVisible(true);
     }
+    private java.awt.Window jendela() {
+        return SwingUtilities.getWindowAncestor(this);
+    }
 
     public void tampilDetail(Barang p) {
         String info = "ID Barang : " + p.getIdBarang() + "\nGame : " + p.getNamaGame() + "\nNama Produk : " + p.getNamaBarang() +
                 "\nNominal : " + p.getNominal() + "\nHarga : " + rupiah(p.getHarga()) + "\nStatus : " + p.getStatus() +
                 "\nSKU : " + (p.getSku().isEmpty()?"-":p.getSku()) + "\nProvider SKU : " + (p.getProviderSku().isEmpty()?"-":p.getProviderSku()) + "\nMetode : " + p.getDelivery();
-        JTextArea area = new JTextArea(info); area.setEditable(false); area.setOpaque(false); area.setForeground(WHITE);
+        JTextArea area = new JTextArea(info); area.setEditable(false); area.setOpaque(false); area.setForeground(new Color(20, 28, 45));
         area.setFont(new Font("Segoe UI", Font.PLAIN, 15)); area.setBorder(new EmptyBorder(12,12,12,12));
-        JOptionPane.showMessageDialog(this, area, "Detail Produk Top Up", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(jendela(), area, "Detail Produk Top Up", JOptionPane.INFORMATION_MESSAGE);
     }
 
     // Dialog konfirmasi hapus. Penghapusan data dilakukan oleh BarangController.
     public boolean konfirmasiHapus(Barang p) {
-        int confirm = JOptionPane.showConfirmDialog(this, "Hapus produk '" + p.getNamaBarang() + "'?", "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        int confirm = JOptionPane.showConfirmDialog(jendela(),
+                "Hapus produk '" + p.getNamaBarang() + "'?",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
         return confirm == JOptionPane.YES_OPTION;
     }
 
@@ -311,18 +319,29 @@ public class TopUpPanel extends javax.swing.JPanel {
         cb.setBackground(new Color(3, 35, 75)); cb.setForeground(WHITE); cb.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         cb.setBorder(new LineBorder(BLUE, 1)); cb.setPreferredSize(new Dimension(150, 42));
     }
+    
     private static JButton neonButton(String text, Color border, Color foreground) {
-        JButton b = new JButton(text); b.setForeground(foreground); b.setBackground(new Color(3, 29, 62));
-        b.setFont(new Font("Segoe UI", Font.BOLD, 13)); b.setFocusPainted(false);
+        JButton b = new JButton(text);
+        b.setForeground(foreground);
+        b.setBackground(new Color(3, 29, 62));
+        b.setFont(new Font("Segoe UI Symbol", Font.BOLD, 13));
+        b.setFocusPainted(false);
         b.setBorder(new CompoundBorder(new LineBorder(border, 2), new EmptyBorder(9, 15, 9, 15)));
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); return b;
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return b;
     }
     private static JButton smallButton(String text, Color color) {
-        JButton b = new JButton(text); b.setForeground(color); b.setBackground(new Color(2, 28, 60));
-        b.setFont(new Font("Segoe UI", Font.BOLD, 17)); b.setFocusPainted(false);
-        b.setBorder(new LineBorder(color, 2)); b.setPreferredSize(new Dimension(42, 34));
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); return b;
+        JButton b = new JButton(text);
+        b.setForeground(color);
+        b.setBackground(new Color(2, 28, 60));
+        b.setFont(new Font("Segoe UI Symbol", Font.PLAIN, 16));
+        b.setFocusPainted(false);
+        b.setBorder(new LineBorder(color, 2));
+        b.setPreferredSize(new Dimension(42, 34));
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return b;
     }
+    
     private static String rupiah(BigDecimal n) {
         java.text.NumberFormat f = java.text.NumberFormat.getNumberInstance(new java.util.Locale("id", "ID")); f.setMaximumFractionDigits(0);
         return "Rp " + f.format(n);

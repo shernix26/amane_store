@@ -93,6 +93,10 @@ public class login extends javax.swing.JFrame {
 
         // SHOW / HIDE PASSWORD
         setupPasswordToggle(jToggleButton1, field_password, "Password");
+        
+        
+        
+        component.ResponsifikasiHelper.terapkan(this, jLabel1, "/image_customer_login/login.png");
     }
 
     private void setupPasswordToggle(

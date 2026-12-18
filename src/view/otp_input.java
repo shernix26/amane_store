@@ -28,7 +28,7 @@ public class otp_input extends javax.swing.JFrame {
     public otp_input() {
         initComponents();
         setExtendedState(JFrame.MAXIMIZED_BOTH);
-        
+        component.ResponsifikasiHelper.terapkan(this, jLabel1, "/image_OTP/5.png");
     }
 
     public JButton get_login_btn() {

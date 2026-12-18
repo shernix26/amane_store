@@ -26,8 +26,15 @@ public class transaksi extends javax.swing.JFrame {
         getContentPane().setComponentZOrder(jDashboardButton, 2);
         getContentPane().setComponentZOrder(jButtonLaporan, 3);
         getContentPane().setComponentZOrder(jLabel1, 4);
+        
+        
+        
+        background = component.ResponsifikasiHelper.terapkan(this, jLabel1, "/image_transaksi/transaksi_admin.png");
     }
-
+    private component.ResponsiveImagePanel background;
+    
+    
+    
     public javax.swing.JButton KGget_topup_btn() {
         return jButtonKelolagame;
     }
@@ -61,7 +68,6 @@ public class transaksi extends javax.swing.JFrame {
         jButtonKelolagame = new javax.swing.JButton();
         jDashboardButton = new javax.swing.JButton();
         jButtonLaporan = new javax.swing.JButton();
-        jButtonPengaturan = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -97,11 +103,6 @@ public class transaksi extends javax.swing.JFrame {
         jButtonLaporan.setContentAreaFilled(false);
         getContentPane().add(jButtonLaporan, new org.netbeans.lib.awtextra.AbsoluteConstraints(29, 357, 250, 70));
 
-        jButtonPengaturan.setBorder(null);
-        jButtonPengaturan.setBorderPainted(false);
-        jButtonPengaturan.setContentAreaFilled(false);
-        getContentPane().add(jButtonPengaturan, new org.netbeans.lib.awtextra.AbsoluteConstraints(29, 437, 250, 70));
-
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/image_transaksi/transaksi_admin.png"))); // NOI18N
         jLabel1.setToolTipText("");
         getContentPane().add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, 1010));
@@ -119,28 +120,7 @@ public class transaksi extends javax.swing.JFrame {
     }//GEN-LAST:event_jButtonLogoutActionPerformed
 
     public void setTransactionContent(JPanel panel) {
-
-        getContentPane().add(
-                panel,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(
-                        340, 210, 1537, 750
-                )
-        );
-
-        // ==========================================
-        // Z-ORDER SIDEBAR DAN CONTENT
-        // ==========================================
-        getContentPane().setComponentZOrder(jButtonLogout, 0);
-        getContentPane().setComponentZOrder(jButtonKelolagame, 1);
-        getContentPane().setComponentZOrder(jDashboardButton, 2);
-        getContentPane().setComponentZOrder(jButtonLaporan, 3);
-
-        // Panel transaksi di atas background
-        getContentPane().setComponentZOrder(panel, 4);
-
-        // Background paling belakang
-        getContentPane().setComponentZOrder(jLabel1, 5);
-
+        background.addResponsive(panel, 340, 210, 1537, 750);
         revalidate();
         repaint();
     }
@@ -199,7 +179,6 @@ public class transaksi extends javax.swing.JFrame {
     private javax.swing.JButton jButtonKelolagame;
     private javax.swing.JButton jButtonLaporan;
     private javax.swing.JButton jButtonLogout;
-    private javax.swing.JButton jButtonPengaturan;
     private javax.swing.JButton jDashboardButton;
     private javax.swing.JLabel jLabel1;
     // End of variables declaration//GEN-END:variables
