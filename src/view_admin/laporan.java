@@ -484,8 +484,7 @@ public class laporan extends javax.swing.JFrame {
     private String teksTanggal(java.time.LocalDate tanggal) {
         return tanggal.format(java.time.format.DateTimeFormatter.ofPattern(
                 "dd MMMM yyyy", new java.util.Locale("id", "ID")));
-    }
-    
+    }   
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButtonExport;
