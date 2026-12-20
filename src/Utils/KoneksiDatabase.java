@@ -13,7 +13,7 @@ public class KoneksiDatabase {
     // URL database:
     // format umum JDBC PostgreSQL:
     // jdbc:postgresql://host:port/nama_database
-    private static final String URL = "jdbc:postgresql://localhost:5432/amane_store_v5";
+    private static final String URL = "jdbc:postgresql://localhost:5432/amane_store_v3";
 
     // Username database PostgreSQL
     private static final String USER = "postgres";

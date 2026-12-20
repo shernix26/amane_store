@@ -209,6 +209,13 @@ public class laporan extends javax.swing.JFrame {
     
     
     private void eksporLaporan() {
+        java.time.LocalDate[] rentang = pilihRentang();
+        if (rentang == null) {
+            return;
+        }
+        java.time.LocalDate awal = rentang[0];
+        java.time.LocalDate akhir = rentang[1];
+        
         String[] format = {
             "PDF (.pdf)",
             "Excel (.xlsx)"
@@ -266,9 +273,8 @@ public class laporan extends javax.swing.JFrame {
         }
         try {
             // Memuat data terbaru dari database
-            isiLaporan.muat();
             skema.transaksi.LaporanDAO.DataLaporan data
-                    = isiLaporan.getDataLaporan();
+                    = new skema.transaksi.LaporanDAO().getDataLaporan(awal, akhir);
             if (data == null) {
                 JOptionPane.showMessageDialog(
                         this,
@@ -326,6 +332,158 @@ public class laporan extends javax.swing.JFrame {
             direktori = direktoriDefault;
         }
         return new File(direktori, nama);
+    }
+    
+    
+    
+    private java.time.LocalDate[] pilihRentang() {
+        String[] pilihan = {"Rentang tanggal", "Rentang bulan", "Rentang tahun"};
+        javax.swing.JComboBox<String> jenis = new javax.swing.JComboBox<>(pilihan);
+
+        java.util.Calendar kalender = java.util.Calendar.getInstance();
+        java.util.Date hariIni = kalender.getTime();
+        int tahunIni = kalender.get(java.util.Calendar.YEAR);
+
+        javax.swing.JSpinner tglAwal = new javax.swing.JSpinner(
+                new javax.swing.SpinnerDateModel(hariIni, null, null, java.util.Calendar.DAY_OF_MONTH));
+        javax.swing.JSpinner tglAkhir = new javax.swing.JSpinner(
+                new javax.swing.SpinnerDateModel(hariIni, null, null, java.util.Calendar.DAY_OF_MONTH));
+        tglAwal.setEditor(new javax.swing.JSpinner.DateEditor(tglAwal, "dd/MM/yyyy"));
+        tglAkhir.setEditor(new javax.swing.JSpinner.DateEditor(tglAkhir, "dd/MM/yyyy"));
+
+        String[] namaBulan = {
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        };
+        javax.swing.JComboBox<String> bulanAwal = new javax.swing.JComboBox<>(namaBulan);
+        javax.swing.JComboBox<String> bulanAkhir = new javax.swing.JComboBox<>(namaBulan);
+        bulanAwal.setSelectedIndex(kalender.get(java.util.Calendar.MONTH));
+        bulanAkhir.setSelectedIndex(kalender.get(java.util.Calendar.MONTH));
+
+        javax.swing.JSpinner tahunAwalBulan = spinnerTahun(tahunIni);
+        javax.swing.JSpinner tahunAkhirBulan = spinnerTahun(tahunIni);
+        javax.swing.JSpinner tahunAwal = spinnerTahun(tahunIni);
+        javax.swing.JSpinner tahunAkhir = spinnerTahun(tahunIni);
+
+        javax.swing.JPanel panelTanggal = new javax.swing.JPanel(new java.awt.GridLayout(2, 2, 8, 8));
+        panelTanggal.add(new javax.swing.JLabel("Dari tanggal"));
+        panelTanggal.add(tglAwal);
+        panelTanggal.add(new javax.swing.JLabel("Sampai tanggal"));
+        panelTanggal.add(tglAkhir);
+
+        javax.swing.JPanel panelBulan = new javax.swing.JPanel(new java.awt.GridLayout(2, 3, 8, 8));
+        panelBulan.add(new javax.swing.JLabel("Dari bulan"));
+        panelBulan.add(bulanAwal);
+        panelBulan.add(tahunAwalBulan);
+        panelBulan.add(new javax.swing.JLabel("Sampai bulan"));
+        panelBulan.add(bulanAkhir);
+        panelBulan.add(tahunAkhirBulan);
+
+        javax.swing.JPanel panelTahun = new javax.swing.JPanel(new java.awt.GridLayout(2, 2, 8, 8));
+        panelTahun.add(new javax.swing.JLabel("Dari tahun"));
+        panelTahun.add(tahunAwal);
+        panelTahun.add(new javax.swing.JLabel("Sampai tahun"));
+        panelTahun.add(tahunAkhir);
+
+        java.awt.CardLayout kartu = new java.awt.CardLayout();
+        javax.swing.JPanel isi = new javax.swing.JPanel(kartu);
+        isi.add(panelTanggal, pilihan[0]);
+        isi.add(panelBulan, pilihan[1]);
+        isi.add(panelTahun, pilihan[2]);
+        jenis.addActionListener(e -> kartu.show(isi, (String) jenis.getSelectedItem()));
+
+        javax.swing.JPanel form = new javax.swing.JPanel(new java.awt.BorderLayout(0, 10));
+        form.add(jenis, java.awt.BorderLayout.NORTH);
+        form.add(isi, java.awt.BorderLayout.CENTER);
+
+        while (true) {
+            if (form.getParent() != null) {
+                form.getParent().remove(form);
+            }
+            int ok = JOptionPane.showConfirmDialog(
+                    this, form, "Pilih Rentang Ekspor",
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+            if (ok != JOptionPane.OK_OPTION) {
+                return null;
+            }
+            try {
+                tglAwal.commitEdit();
+                tglAkhir.commitEdit();
+            } catch (java.text.ParseException ex) {
+                JOptionPane.showMessageDialog(this,
+                        "Format tanggal tidak sesuai. Gunakan dd/MM/yyyy.",
+                        "Rentang Tidak Sesuai", JOptionPane.WARNING_MESSAGE);
+                continue;
+            }
+
+            String mode = (String) jenis.getSelectedItem();
+            java.time.LocalDate hari = java.time.LocalDate.now();
+            java.time.LocalDate awal;
+            java.time.LocalDate akhir;
+            boolean melebihiHariIni = false;
+
+            if ("Rentang tanggal".equals(mode)) {
+                awal = keTanggal((java.util.Date) tglAwal.getValue());
+                akhir = keTanggal((java.util.Date) tglAkhir.getValue());
+                melebihiHariIni = awal.isAfter(hari) || akhir.isAfter(hari);
+            } else if ("Rentang bulan".equals(mode)) {
+                java.time.YearMonth dari = java.time.YearMonth.of(
+                        ((Number) tahunAwalBulan.getValue()).intValue(),
+                        bulanAwal.getSelectedIndex() + 1);
+                java.time.YearMonth sampai = java.time.YearMonth.of(
+                        ((Number) tahunAkhirBulan.getValue()).intValue(),
+                        bulanAkhir.getSelectedIndex() + 1);
+                awal = dari.atDay(1);
+                akhir = sampai.atEndOfMonth();
+                melebihiHariIni = dari.atDay(1).isAfter(hari) || sampai.atDay(1).isAfter(hari);
+                if (!melebihiHariIni && akhir.isAfter(hari)) {
+                    akhir = hari;
+                }
+            } else {
+                int dari = ((Number) tahunAwal.getValue()).intValue();
+                int sampai = ((Number) tahunAkhir.getValue()).intValue();
+                awal = java.time.LocalDate.of(dari, 1, 1);
+                akhir = java.time.LocalDate.of(sampai, 12, 31);
+                melebihiHariIni = dari > hari.getYear() || sampai > hari.getYear();
+                if (!melebihiHariIni && akhir.isAfter(hari)) {
+                    akhir = hari;
+                }
+            }
+
+            if (melebihiHariIni) {
+                JOptionPane.showMessageDialog(this,
+                        "Tanggal yang dipilih melebihi hari ini (" + teksTanggal(hari) + ").\n"
+                        + "Pilih rentang yang tidak melewati hari ini.",
+                        "Rentang Tidak Sesuai", JOptionPane.WARNING_MESSAGE);
+                continue;
+            }
+            if (awal.isAfter(akhir)) {
+                JOptionPane.showMessageDialog(this,
+                        "Rentang tidak sesuai.\n"
+                        + "Awal (" + teksTanggal(awal) + ") tidak boleh sesudah akhir ("
+                        + teksTanggal(akhir) + ").\n"
+                        + "Contoh yang salah: 20 Desember sampai 12 September.",
+                        "Rentang Tidak Sesuai", JOptionPane.WARNING_MESSAGE);
+                continue;
+            }
+            return new java.time.LocalDate[]{awal, akhir};
+        }
+    }
+
+    private javax.swing.JSpinner spinnerTahun(int tahunIni) {
+        javax.swing.JSpinner spinner = new javax.swing.JSpinner(
+                new javax.swing.SpinnerNumberModel(tahunIni, 2020, tahunIni + 5, 1));
+        spinner.setEditor(new javax.swing.JSpinner.NumberEditor(spinner, "#"));
+        return spinner;
+    }
+
+    private java.time.LocalDate keTanggal(java.util.Date tanggal) {
+        return tanggal.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+    }
+
+    private String teksTanggal(java.time.LocalDate tanggal) {
+        return tanggal.format(java.time.format.DateTimeFormatter.ofPattern(
+                "dd MMMM yyyy", new java.util.Locale("id", "ID")));
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
