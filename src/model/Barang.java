@@ -2,7 +2,7 @@ package model;
 
 import java.math.BigDecimal;
 
-/** Model untuk tabel public.barang (+ public."detailBarang"). */
+/** Model untuk tabel public.barang (+ public.detail_barang). */
 public class Barang {
 
     private final long idBarang;

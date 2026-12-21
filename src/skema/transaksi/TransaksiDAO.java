@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import model.Transaksi;
 import model.DetailTransaksi;
-import java.util.Collections;
 
 public class TransaksiDAO {
 
@@ -36,12 +35,12 @@ public class TransaksiDAO {
                 + "t.total "
                 + "FROM transaksi t "
                 + "JOIN users u ON t.id_user = u.user_id "
-                + "JOIN metodepembayaran mp ON t.id_metode = mp.id_metode "
+                + "JOIN metode_pembayaran mp ON t.id_metode = mp.id_metode "
                 + "ORDER BY t.tanggal DESC";
 
         try (Connection conn = KoneksiDatabase.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
-            while (rs.next()) {
+            while (rs.next()) { 
 
                 Transaksi transaksi = new Transaksi(
                         rs.getLong("id_transaksi"),
@@ -82,7 +81,7 @@ public class TransaksiDAO {
                 + "jumlah, "
                 + "harga_satuan, "
                 + "subtotal "
-                + "FROM \"detailTransaksi\" "
+                + "FROM detail_transaksi "
                 + "WHERE id_transaksi = ? "
                 + "ORDER BY id_detail ASC";
 
@@ -143,6 +142,7 @@ public class TransaksiDAO {
     }
 
     public List<String> getDaftarStatus() throws SQLException {
+
         List<String> daftar = new ArrayList<>();
 
         String sql = "SELECT DISTINCT status "
@@ -161,6 +161,7 @@ public class TransaksiDAO {
     }
 
     public List<String> getDaftarPaymentStatus() throws SQLException {
+
         List<String> daftar = new ArrayList<>();
 
         String sql = "SELECT DISTINCT payment_status "
@@ -188,8 +189,7 @@ public class TransaksiDAO {
         String sql = "SELECT success, message "
                 + "FROM public." + namaFunction + "(?, ?, ?, ?)";
 
-        try (
-                Connection conn = KoneksiDatabase.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = KoneksiDatabase.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setLong(1, idTransaksi);
             ps.setString(2, nilaiBaru);
@@ -220,5 +220,4 @@ public class TransaksiDAO {
             }
         }
     }
-
 }
