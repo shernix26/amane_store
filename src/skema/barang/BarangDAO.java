@@ -1,29 +1,33 @@
 package skema.barang;
 
 import Utils.KoneksiDatabase;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+
 import java.util.ArrayList;
 import java.util.List;
+
 import model.Barang;
 
 public class BarangDAO {
 
     // ==========================================
     // GET ALL BARANG
-    // Mengambil data melalui VIEW PostgreSQL
+    // VIEW: vw_barang_admin
     // ==========================================
     public List<Barang> getAll() throws SQLException {
 
         List<Barang> daftarBarang = new ArrayList<>();
 
-        String sql = "SELECT * FROM public.vw_barang_admin "
+        String sql
+                = "SELECT * "
+                + "FROM public.vw_barang_admin "
                 + "ORDER BY id_barang";
 
-        try (
-                Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+        try (Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 daftarBarang.add(mapRow(rs));
@@ -35,87 +39,80 @@ public class BarangDAO {
 
     // ==========================================
     // SIMPAN BARANG
-    // INSERT dan UPDATE melalui FUNCTION
+    // FUNCTION: fn_simpan_barang
+    // INSERT DAN UPDATE
     // ==========================================
     public void simpan(Barang barang) throws SQLException {
 
-        String sql = "SELECT * FROM public.fn_simpan_barang("
+        String sql
+                = "SELECT * FROM public.fn_simpan_barang("
                 + "?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try (
-                Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
-            // ID BARANG
             ps.setLong(1, barang.getIdBarang());
-
-            // ID GAME
             ps.setLong(2, barang.getIdGame());
-
-            // NAMA BARANG
             ps.setString(3, barang.getNamaBarang());
-
-            // NOMINAL
             ps.setInt(4, barang.getNominal());
-
-            // HARGA
             ps.setBigDecimal(5, barang.getHarga());
-
-            // STATUS
             ps.setString(6, barang.getStatus());
-
-            // SKU
             ps.setString(7, kosongJadiNull(barang.getSku()));
-
-            // PROVIDER SKU
             ps.setString(8, kosongJadiNull(barang.getProviderSku()));
-
-            // DELIVERY MODE
             ps.setString(9, kosongJadiNull(barang.getDelivery()));
 
             try (ResultSet rs = ps.executeQuery()) {
 
-                if (rs.next()) {
-
-                    boolean success = rs.getBoolean("success");
-                    String message = rs.getString("message");
-
-                    if (!success) {
-                        throw new SQLException(message);
-                    }
-
-                    System.out.println(
-                            "Barang berhasil disimpan. ID: "
-                            + rs.getLong("id_barang")
-                    );
-                } else {
+                if (!rs.next()) {
                     throw new SQLException(
                             "Function fn_simpan_barang tidak mengembalikan hasil."
                     );
                 }
+
+                boolean success = rs.getBoolean("success");
+                String message = rs.getString("message");
+
+                if (!success) {
+                    throw new SQLException(message);
+                }
+
+                System.out.println(
+                        "Barang berhasil disimpan. ID: "
+                        + rs.getLong("id_barang")
+                );
             }
         }
     }
 
     // ==========================================
     // HAPUS BARANG
-    // DELETE langsung melalui PostgreSQL
+    // FUNCTION: fn_hapus_barang
     // ==========================================
     public void hapus(long idBarang) throws SQLException {
 
-        String sql = "DELETE FROM public.barang "
-                + "WHERE id_barang = ?";
+        String sql
+                = "SELECT success, message, id_barang "
+                + "FROM public.fn_hapus_barang(?)";
 
-        try (
-                Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setLong(1, idBarang);
 
-            int affectedRows = ps.executeUpdate();
+            try (ResultSet rs = ps.executeQuery()) {
 
-            if (affectedRows == 0) {
-                throw new SQLException(
-                        "Barang tidak ditemukan."
-                );
+                if (!rs.next()) {
+                    throw new SQLException(
+                            "Function fn_hapus_barang tidak mengembalikan hasil."
+                    );
+                }
+
+                boolean success = rs.getBoolean("success");
+                String message = rs.getString("message");
+
+                if (!success) {
+                    throw new SQLException(message);
+                }
+
+                System.out.println(message);
             }
         }
     }

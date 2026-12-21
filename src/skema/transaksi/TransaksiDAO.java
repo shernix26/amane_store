@@ -14,33 +14,20 @@ public class TransaksiDAO {
 
     // ==========================================
     // MENGAMBIL SEMUA DATA TRANSAKSI
+    // VIEW: vw_transaksi_admin
     // ==========================================
     public List<Transaksi> getAllTransaksi() throws SQLException {
 
         List<Transaksi> daftar = new ArrayList<>();
 
         String sql
-                = "SELECT t.id_transaksi, "
-                + "t.kode_transaksi, "
-                + "u.nama AS nama_pelanggan, "
-                + "mp.nama_metode, "
-                + "t.tanggal, "
-                + "t.id_player, "
-                + "t.id_server, "
-                + "t.process_mode, "
-                + "t.status, "
-                + "t.payment_status, "
-                + "t.subtotal, "
-                + "t.diskon, "
-                + "t.total "
-                + "FROM transaksi t "
-                + "JOIN users u ON t.id_user = u.user_id "
-                + "JOIN metode_pembayaran mp ON t.id_metode = mp.id_metode "
-                + "ORDER BY t.tanggal DESC";
+                = "SELECT * "
+                + "FROM public.vw_transaksi_admin "
+                + "ORDER BY tanggal DESC";
 
         try (Connection conn = KoneksiDatabase.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
-            while (rs.next()) { 
+            while (rs.next()) {
 
                 Transaksi transaksi = new Transaksi(
                         rs.getLong("id_transaksi"),
@@ -67,6 +54,7 @@ public class TransaksiDAO {
 
     // ==========================================
     // MENGAMBIL DETAIL TRANSAKSI
+    // VIEW: vw_detail_transaksi_admin
     // ==========================================
     public List<DetailTransaksi> getDetailTransaksi(
             long idTransaksi) throws SQLException {
@@ -74,14 +62,8 @@ public class TransaksiDAO {
         List<DetailTransaksi> daftar = new ArrayList<>();
 
         String sql
-                = "SELECT id_detail, "
-                + "id_transaksi, "
-                + "nama_item, "
-                + "jenis_item, "
-                + "jumlah, "
-                + "harga_satuan, "
-                + "subtotal "
-                + "FROM detail_transaksi "
+                = "SELECT * "
+                + "FROM public.vw_detail_transaksi_admin "
                 + "WHERE id_transaksi = ? "
                 + "ORDER BY id_detail ASC";
 
@@ -111,6 +93,10 @@ public class TransaksiDAO {
         return daftar;
     }
 
+    // ==========================================
+    // UPDATE STATUS TRANSAKSI
+    // FUNCTION: fn_update_status_transaksi
+    // ==========================================
     public boolean updateStatus(
             long idTransaksi,
             String status,
@@ -126,6 +112,10 @@ public class TransaksiDAO {
         );
     }
 
+    // ==========================================
+    // UPDATE STATUS PEMBAYARAN
+    // FUNCTION: fn_update_payment_status_transaksi
+    // ==========================================
     public boolean updatePaymentStatus(
             long idTransaksi,
             String paymentStatus,
@@ -141,12 +131,17 @@ public class TransaksiDAO {
         );
     }
 
+    // ==========================================
+    // MENGAMBIL DAFTAR STATUS TRANSAKSI
+    // QUERY SEDERHANA
+    // ==========================================
     public List<String> getDaftarStatus() throws SQLException {
 
         List<String> daftar = new ArrayList<>();
 
-        String sql = "SELECT DISTINCT status "
-                + "FROM transaksi "
+        String sql
+                = "SELECT DISTINCT status "
+                + "FROM public.transaksi "
                 + "WHERE status IS NOT NULL "
                 + "ORDER BY status";
 
@@ -160,12 +155,17 @@ public class TransaksiDAO {
         return daftar;
     }
 
+    // ==========================================
+    // MENGAMBIL DAFTAR STATUS PEMBAYARAN
+    // QUERY SEDERHANA
+    // ==========================================
     public List<String> getDaftarPaymentStatus() throws SQLException {
 
         List<String> daftar = new ArrayList<>();
 
-        String sql = "SELECT DISTINCT payment_status "
-                + "FROM transaksi "
+        String sql
+                = "SELECT DISTINCT payment_status "
+                + "FROM public.transaksi "
                 + "WHERE payment_status IS NOT NULL "
                 + "ORDER BY payment_status";
 
@@ -179,6 +179,9 @@ public class TransaksiDAO {
         return daftar;
     }
 
+    // ==========================================
+    // EKSEKUSI FUNCTION AUDIT
+    // ==========================================
     private boolean jalankanFunctionAudit(
             String namaFunction,
             long idTransaksi,
@@ -186,7 +189,8 @@ public class TransaksiDAO {
             Long actorUserId,
             String catatan) throws SQLException {
 
-        String sql = "SELECT success, message "
+        String sql
+                = "SELECT success, message "
                 + "FROM public." + namaFunction + "(?, ?, ?, ?)";
 
         try (Connection conn = KoneksiDatabase.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {

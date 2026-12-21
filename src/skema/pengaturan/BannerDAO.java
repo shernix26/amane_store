@@ -16,45 +16,22 @@ import model.Banner;
 public class BannerDAO {
 
     // ==========================================
-    // SQL DASAR DATA BANNER
-    // ==========================================
-    private static final String SELECT_BANNER
-            = "SELECT "
-            + "b.id_banner, "
-            + "b.judul, "
-            + "b.deskripsi, "
-            + "b.nama_file, "
-            + "b.mime_type, "
-            + "b.urutan, "
-            + "b.sts_aktif, "
-            + "b.mulai_tampil, "
-            + "b.akhir_tampil, "
-            + "b.created_by, "
-            + "b.updated_by, "
-            + "u.nama AS nama_pengunggah, "
-            + "b.tgl_created, "
-            + "b.tgl_updated ";
-
-    // ==========================================
     // GET ALL BANNER UNTUK ADMIN
-    // Tidak mengambil BYTEA agar lebih ringan
+    // VIEW: vw_banner_admin
+    // Tidak mengambil BYTEA gambar
     // ==========================================
     public List<Banner> getAll() throws SQLException {
 
         List<Banner> daftar = new ArrayList<>();
 
-        String sql = SELECT_BANNER
-                + "FROM public.banner_home b "
-                + "LEFT JOIN public.users u "
-                + "ON u.user_id = b.created_by "
-                + "ORDER BY b.urutan ASC, "
-                + "b.id_banner DESC";
+        String sql
+                = "SELECT * "
+                + "FROM public.vw_banner_admin "
+                + "ORDER BY urutan ASC, id_banner DESC";
 
-        try (
-                Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+        try (Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-
                 daftar.add(mapRow(rs, false));
             }
         }
@@ -63,32 +40,22 @@ public class BannerDAO {
     }
 
     // ==========================================
-    // GET BANNER AKTIF UNTUK HOME
+    // GET BANNER AKTIF UNTUK HOME CUSTOMER
+    // VIEW: vw_banner_aktif_home
     // Mengambil BYTEA gambar
     // ==========================================
     public List<Banner> getAktifUntukHome() throws SQLException {
 
         List<Banner> daftar = new ArrayList<>();
 
-        String sql = SELECT_BANNER
-                + ", b.gambar "
-                + "FROM public.banner_home b "
-                + "LEFT JOIN public.users u "
-                + "ON u.user_id = b.created_by "
-                + "WHERE b.sts_aktif = 'ACTIVE' "
-                + "AND b.mulai_tampil <= CURRENT_TIMESTAMP "
-                + "AND ("
-                + "b.akhir_tampil IS NULL "
-                + "OR b.akhir_tampil > CURRENT_TIMESTAMP"
-                + ") "
-                + "ORDER BY b.urutan ASC, "
-                + "b.id_banner ASC";
+        String sql
+                = "SELECT * "
+                + "FROM public.vw_banner_aktif_home "
+                + "ORDER BY urutan ASC, id_banner ASC";
 
-        try (
-                Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+        try (Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-
                 daftar.add(mapRow(rs, true));
             }
         }
@@ -98,19 +65,17 @@ public class BannerDAO {
 
     // ==========================================
     // GET BANNER BERDASARKAN ID
-    // Untuk kebutuhan preview / edit
+    // VIEW: vw_banner_media
+    // Untuk preview / edit
     // ==========================================
     public Banner getById(long idBanner) throws SQLException {
 
-        String sql = SELECT_BANNER
-                + ", b.gambar "
-                + "FROM public.banner_home b "
-                + "LEFT JOIN public.users u "
-                + "ON u.user_id = b.created_by "
-                + "WHERE b.id_banner = ?";
+        String sql
+                = "SELECT * "
+                + "FROM public.vw_banner_media "
+                + "WHERE id_banner = ?";
 
-        try (
-                Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setLong(1, idBanner);
 
@@ -127,7 +92,8 @@ public class BannerDAO {
 
     // ==========================================
     // SIMPAN BANNER
-    // INSERT / UPDATE MELALUI FUNCTION
+    // FUNCTION: fn_simpan_banner
+    // INSERT / UPDATE
     // ==========================================
     public long simpan(
             Banner banner,
@@ -138,8 +104,7 @@ public class BannerDAO {
                 + "FROM public.fn_simpan_banner("
                 + "?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try (
-                Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             // 1. JUDUL
             ps.setString(1, banner.getJudul());
@@ -196,9 +161,7 @@ public class BannerDAO {
                 }
 
                 boolean success = rs.getBoolean("success");
-
                 String message = rs.getString("message");
-
                 long resultId = rs.getLong("result_id_banner");
 
                 if (!success) {
@@ -212,7 +175,7 @@ public class BannerDAO {
 
     // ==========================================
     // UBAH STATUS BANNER
-    // ACTIVE / INACTIVE
+    // FUNCTION: fn_ubah_status_banner
     // ==========================================
     public void ubahStatus(
             long idBanner,
@@ -223,8 +186,7 @@ public class BannerDAO {
                 = "SELECT success, message, result_id_banner "
                 + "FROM public.fn_ubah_status_banner(?, ?, ?)";
 
-        try (
-                Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = KoneksiDatabase.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setLong(1, idBanner);
             ps.setString(2, status);
@@ -239,14 +201,11 @@ public class BannerDAO {
                 }
 
                 boolean success = rs.getBoolean("success");
-
                 String message = rs.getString("message");
 
                 if (!success) {
                     throw new SQLException(message);
                 }
-
-                System.out.println(message);
             }
         }
     }
@@ -320,9 +279,8 @@ public class BannerDAO {
                 rs.getTimestamp("tgl_updated")
         );
 
-        // Gambar hanya diambil jika dibutuhkan
+        // Ambil gambar hanya jika dibutuhkan
         if (includeImage) {
-
             banner.setGambar(
                     rs.getBytes("gambar")
             );

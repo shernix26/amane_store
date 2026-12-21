@@ -13,13 +13,13 @@ public class KoneksiDatabase {
     // URL database:
     // format umum JDBC PostgreSQL:
     // jdbc:postgresql://host:port/nama_database
-    private static final String URL = "jdbc:postgresql://localhost:5432/amane_store_v3";
+    private static final String URL = "jdbc:postgresql://localhost:5432/amane_store_v2";
 
     // Username database PostgreSQL
     private static final String USER = "postgres";
 
     // Password database PostgreSQL
-    private static final String PASSWORD = "mboh maneh iki";
+    private static final String PASSWORD = "weslali";
 
     private KoneksiDatabase() {
         // mencegah pembuatan objek, kelas ini hanya berisi metode static
