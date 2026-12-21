@@ -34,8 +34,7 @@ public final class LaporanExporter {
     private LaporanExporter() {
     }
 
-    public static void eksporPdf(LaporanDAO.DataLaporan data, File tujuan)
-            throws IOException {
+    public static void eksporPdf(LaporanDAO.DataLaporan data, File tujuan) throws IOException {
         validasi(data, tujuan);
 
         PdfComposer pdf = new PdfComposer();
@@ -43,14 +42,17 @@ public final class LaporanExporter {
         NumberFormat rupiah = NumberFormat.getCurrencyInstance(LOKAL_ID);
 
         pdf.bagian("RINGKASAN LAPORAN");
+        java.util.List<String[]> ringkasan = new java.util.ArrayList<>();
+        if (data.periode != null) {
+            ringkasan.add(new String[]{"Periode", data.periode});
+        }
+        ringkasan.add(new String[]{"Total Transaksi", angka.format(data.ringkasan.totalTransaksi)});
+        ringkasan.add(new String[]{"Total Pendapatan", rupiah.format(data.ringkasan.totalPendapatan)});
+        ringkasan.add(new String[]{"Total Customer", angka.format(data.ringkasan.totalCustomer)});
         pdf.tabel(
                 new String[]{"Indikator", "Nilai"},
                 new float[]{430f, 328f},
-                baris(
-                        new String[]{"Total Transaksi", angka.format(data.ringkasan.totalTransaksi)},
-                        new String[]{"Total Pendapatan", rupiah.format(data.ringkasan.totalPendapatan)},
-                        new String[]{"Total Customer", angka.format(data.ringkasan.totalCustomer)}
-                )
+                ringkasan
         );
 
         pdf.bagian("PENDAPATAN PER GAME");
@@ -124,6 +126,10 @@ public final class LaporanExporter {
                 "Diekspor pada: " + LocalDateTime.now().format(FORMAT_WAKTU), 0));
         sheet.addBlankRow();
 
+        if (data.periode != null) {
+            sheet.addRow(XCell.teks("Periode", 2), XCell.teks(data.periode, 0));
+            sheet.addBlankRow();
+        }
         sheet.addSection("RINGKASAN LAPORAN");
         sheet.addRow(XCell.teks("Indikator", 2), XCell.teks("Nilai", 2));
         sheet.addRow(
