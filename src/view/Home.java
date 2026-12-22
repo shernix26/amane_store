@@ -57,15 +57,15 @@ public class Home extends javax.swing.JFrame {
         // BANNER SLIDER
         // ==========================================
         String[] banners = {
-            "/image_customer/banner/banner1.jpeg",
-            "/image_customer/banner/banner2.jpeg",
-            "/image_customer/banner/banner3.jpeg"
+            "/image_customer/banner/amane_store_customer (3).png",
+            "/image_customer/banner/amane_store_customer (4).png",
+            "/image_customer/banner/amane_store_customer (5).png"
         };
 
         int[] rotations = {
-            90,
-            270,
-            270
+            0,
+            0,
+            0
         };
 
         bannerSlider = new ImageSlider(
